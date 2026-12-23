@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบตรวจสอบข้อมูลเลขบัตรประชาชน — SAKLEK SMART PROPERTY DATA AUDIT V0.3.2 RC3 REV10 WEB</title>
+<style>
+/* SMART BLUE EDITION — V0.3.2 RC3 REV10 WEB */
+:root {
+  --primary: #38BDF8;
+  --primary-dark: #0284C7;
+  --primary-deep: #0369A1;
+  --bg-main: #F0F9FF;
+  --bg-soft: #E0F2FE;
+  --table-head: #BAE6FD;
+  --text-head: #082F49;
+  --text-body: #334155;
+  --text-muted: #64748B;
+  --white: #FFFFFF;
+  --border: #CBD5E1;
+  --border-blue: #7DD3FC;
+  --pastel-blue: #E0F2FE;
+  --pastel-pink: #FCE7F3;
+  --pastel-pink-border: #F9A8D4;
+  --pastel-green: #DCFCE7;
+  --pastel-green-border: #86EFAC;
+  --pastel-amber: #FEF3C7;
+  --status-green: #16A34A;
+  --status-green-bg: #F0FDF4;
+  --status-orange: #EA580C;
+  --status-orange-bg: #FFF7ED;
+  --status-red: #DC2626;
+  --status-red-bg: #FEF2F2;
+  --status-gray: #64748B;
+  --status-gray-bg: #F1F5F9;
+  --radius: 10px;
+  --shadow: 0 2px 10px rgba(8, 47, 73, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: "Sarabun", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-body);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+.app-header {
+  background: linear-gradient(125deg, #082F49 0%, #0369A1 55%, #38BDF8 100%);
+  color: var(--white);
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 3px solid #7DD3FC;
+  box-shadow: var(--shadow);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-icon { width: 48px; height: 48px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.28)); }
+.brand-titles { min-width: 0; }
+.brand h1 { font-size: 18px; font-weight: 700; color: #FFFFFF; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand .eng { font-size: 11px; color: #E0F2FE; letter-spacing: 0.7px; font-weight: 700; }
+.brand .sub { font-size: 11.5px; color: #BAE6FD; }
+.header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.dev-line { font-size: 12px; color: #F0F9FF; font-weight: 600; white-space: nowrap; }
+.header-badges { display: flex; gap: 6px; align-items: center; }
+.ver-pill {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.4);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.local-pill {
+  background: rgba(22, 163, 74, 0.25);
+  border: 1px solid rgba(134, 239, 172, 0.65);
+  color: #DCFCE7;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.toolbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border-blue);
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 2px 6px rgba(8,47,73,0.05);
+}
+.nav-tabs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tab-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 14px; border-radius: 9px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--border-blue);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  color: var(--text-head);
+}
+.tab-btn[data-tab="import"] { background: var(--pastel-blue); border-color: #7DD3FC; }
+.tab-btn[data-tab="dashboard"] { background: var(--pastel-pink); border-color: var(--pastel-pink-border); }
+.tab-btn[data-tab="results"] { background: var(--pastel-green); border-color: var(--pastel-green-border); }
+.tab-btn[data-tab="export"] { background: var(--pastel-amber); border-color: #FCD34D; }
+.tab-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(8,47,73,0.12); }
+.tab-btn.active {
+  background: var(--text-head) !important;
+  color: #FFFFFF !important;
+  border-color: var(--text-head) !important;
+}
+.tab-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.tab-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.secondary-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+main { max-width: 1880px; margin: 0 auto; padding: 12px 18px 20px; width: 100%; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border-blue);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 14.5px; font-weight: 700; color: var(--text-head);
+  margin-bottom: 8px; padding-bottom: 5px;
+  border-bottom: 1px solid var(--bg-soft);
+}
+.card-title-left { display: flex; align-items: center; gap: 7px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; border: 1px solid transparent; transition: all 0.14s ease;
+  font-family: inherit; white-space: nowrap;
+}
+.btn-primary { background: var(--primary-dark); color: var(--white); }
+.btn-primary:hover { background: var(--primary-deep); }
+.btn-success { background: var(--status-green); color: var(--white); }
+.btn-success:hover { background: #15803D; }
+.btn-outline { background: var(--white); color: var(--text-head); border-color: var(--border-blue); }
+.btn-outline:hover { background: var(--bg-soft); }
+.btn-danger { background: var(--white); color: var(--status-red); border-color: #FCA5A5; }
+.btn-danger:hover { background: var(--status-red-bg); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+input[type="file"], input[type="text"], select {
+  padding: 5px 9px; border: 1px solid var(--border); border-radius: 7px;
+  font-size: 12.5px; background: var(--white); color: var(--text-head);
+  font-family: inherit;
+}
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.alert {
+  padding: 7px 11px; border-radius: 7px; margin-top: 8px; font-size: 12.5px; display: none;
+}
+.alert.show { display: block; }
+.alert-info { background: var(--bg-soft); color: var(--text-head); border: 1px solid #7DD3FC; }
+.alert-warn { background: var(--status-orange-bg); color: #9A3412; border: 1px solid #FDBA74; }
+.alert-err { background: var(--status-red-bg); color: #991B1B; border: 1px solid #FCA5A5; }
+.alert-ok { background: var(--status-green-bg); color: #166534; border: 1px solid #86EFAC; }
+
+.ref-bar {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-blue);
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--text-head);
+  display: none;
+}
+.ref-bar.show { display: block; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border-blue);
+  border-top: 4px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(8,47,73,0.12); }
+.kpi-card .label { font-size: 12px; color: var(--text-body); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-card .val { font-size: 24px; font-weight: 800; color: var(--text-head); line-height: 1.2; margin: 2px 0; }
+.kpi-card .pct { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+.kpi-total { border-top-color: #0284C7; }
+.kpi-missing { border-top-color: #EA580C; }
+.kpi-invalid { border-top-color: #DC2626; }
+.kpi-valid { border-top-color: #16A34A; }
+.kpi-exempt { border-top-color: #64748B; }
+.kpi-fix { border-top-color: #B91C1C; background: #FFF5F5; }
+
+.dash-grid { display: grid; grid-template-columns: 1.1fr 1.1fr 1fr; gap: 10px; }
+.chart-box { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 175px; }
+.legend-list { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.legend-item { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+.anomaly-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.anomaly-card {
+  background: var(--bg-main);
+  border: 1px solid var(--border-blue);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.anomaly-card:hover { background: var(--bg-soft); }
+.anomaly-card .a-label { font-size: 11.5px; color: var(--text-body); font-weight: 600; }
+.anomaly-card .a-val { font-size: 19px; font-weight: 800; color: var(--text-head); }
+.anomaly-card .a-unit { font-size: 11px; color: var(--text-muted); }
+
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.map-item { display: flex; flex-direction: column; gap: 3px; }
+.map-item label { font-size: 12px; font-weight: 700; color: var(--text-head); }
+
+.table-wrap {
+  width: 100%;
+  max-height: calc(100vh - 285px);
+  min-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--border-blue);
+  border-radius: 8px;
+  background: var(--white);
+}
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead th {
+  position: sticky; top: 0;
+  background: var(--table-head);
+  color: var(--text-head);
+  font-weight: 700;
+  text-align: left;
+  padding: 7px 9px;
+  border-bottom: 2px solid var(--primary);
+  white-space: nowrap;
+  z-index: 2;
+}
+tbody td {
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--bg-soft);
+  color: var(--text-body);
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: var(--bg-main); }
+tbody tr:nth-child(odd) { background: var(--white); }
+tbody tr:hover { background: #BAE6FD !important; }
+.mono { font-family: "Consolas", "Courier New", monospace; font-weight: 600; color: var(--text-head); }
+
+.badge {
+  display: inline-block; padding: 2px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.b-missing { background: var(--status-orange-bg); color: var(--status-orange); border: 1px solid #FDBA74; }
+.b-invalid { background: var(--status-red-bg); color: var(--status-red); border: 1px solid #FCA5A5; }
+.b-valid { background: var(--status-green-bg); color: var(--status-green); border: 1px solid #86EFAC; }
+.b-exempt { background: var(--status-gray-bg); color: var(--status-gray); border: 1px solid #CBD5E1; }
+
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12.5px; }
+.progress-wrap {
+  width: 100%; height: 10px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; margin-top: 8px; display: none;
+}
+.progress-wrap.show { display: block; }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0284C7, #38BDF8); transition: width 0.15s ease; }
+
+.print-only { display: none; }
+@media print {
+  body { background: #FFFFFF !important; font-size: 12px; }
+  .app-header, .toolbar, .no-print, #panel-import, #panel-results, #panel-export { display: none !important; }
+  #panel-dashboard { display: block !important; }
+  .print-only { display: block !important; margin-bottom: 12px; border-bottom: 2px solid #082F49; padding-bottom: 8px; }
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .dash-grid { grid-template-columns: 1fr 1fr; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+}
+.analytics-bar {
+  font-size: 11.5px; color: var(--text-muted);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 18px; background: var(--white); border-top: 1px solid var(--bg-soft);
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <svg class="brand-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ไอคอนโปรแกรม">
+      <defs>
+        <linearGradient id="gBase" x1="0" y1="0" x2="64" y2="64">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#0284C7"/>
+        </linearGradient>
+        <linearGradient id="gShield" x1="16" y1="8" x2="48" y2="56">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#BAE6FD"/>
+        </linearGradient>
+      </defs>
+      <rect x="4" y="6" width="56" height="52" rx="14" fill="url(#gBase)"/>
+      <ellipse cx="32" cy="54" rx="22" ry="4" fill="#082F49" opacity="0.25"/>
+      <path d="M32 11L50 18V31C50 42 42 49 32 53C22 49 14 42 14 31V18L32 11Z" fill="url(#gShield)" stroke="#082F49" stroke-width="2"/>
+      <path d="M24 31.5L29.5 37L41 24.5" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-titles">
+      <h1>ระบบตรวจสอบข้อมูลเลขบัตรประชาชน</h1>
+      <div class="eng">SAKLEK SMART PROPERTY DATA AUDIT</div>
+      <div class="sub">เพื่อเตรียมความพร้อมฐานข้อมูล LTAX ONLINE</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="dev-line">นายสอาด วงศ์ใหญ่ — หัวหน้าฝ่ายระบบข้อมูลภาคสนามและสารสนเทศ</div>
+    <div class="header-badges">
+      <span class="local-pill">ข้อมูลประชาชนประมวลผลภายในเครื่อง</span>
+      <span class="ver-pill">V0.3.2 RC3 REV10 WEB</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toolbar no-print">
+  <div class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="import" onclick="switchTab('import')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" fill="#0284C7"/><path d="M12 7v8m0 0l-3.5-3.5M12 15l3.5-3.5" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      นำเข้าข้อมูล
+    </button>
+    <button class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#DB2777"/><rect x="6" y="12" width="3" height="6" rx="1" fill="#FFF"/><rect x="10.5" y="8" width="3" height="10" rx="1" fill="#FFF"/><rect x="15" y="10" width="3" height="8" rx="1" fill="#FFF"/></svg>
+      แดชบอร์ดสรุปผล
+    </button>
+    <button class="tab-btn" data-tab="results" onclick="switchTab('results')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" fill="#16A34A"/><path d="M7 9h10M7 13h10M7 17h6" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg>
+      ผลการตรวจสอบ
+    </button>
+    <button class="tab-btn" data-tab="export" id="tabExportBtn" onclick="switchTab('export')" disabled>
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" fill="#D97706"/><path d="M12 16V8m0 8l-3.5-3.5M12 16l3.5-3.5" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ส่งออก Excel
+    </button>
+  </div>
+  <div class="secondary-actions">
+    <button class="btn btn-outline btn-sm" onclick="toggleRefBar()">หนังสือราชการอ้างอิง</button>
+    <button class="btn btn-outline btn-sm" id="btnPrint" onclick="window.print()" disabled>พิมพ์รายงานสรุป</button>
+    <button class="btn btn-danger btn-sm" onclick="clearAllData()">ล้างข้อมูล</button>
+  </div>
+</nav>
+
+<main>
+  <div id="refBar" class="ref-bar no-print">
+    <strong>หนังสือราชการอ้างอิง:</strong> มท 0808.3/ว 6675 เรื่อง การปรับปรุงข้อมูลที่อยู่ตามทะเบียนราษฎรของผู้มีหน้าที่เสียภาษีในระบบบูรณาการทะเบียนทรัพย์สิน (LTAX ONLINE) — <em>หมายเหตุ: เลขที่หนังสือและเนื้อหาตามรายการอ้างอิงโครงการ (วันที่และปีของเอกสารต้นฉบับยังรอตรวจสอบยืนยันจากฉบับจริง)</em>
+  </div>
+
+  <div class="print-only">
+    <h2 style="color:#082F49;">รายงานสรุปผลการตรวจสอบข้อมูลเลขบัตรประชาชน (A4 Executive Summary)</h2>
+    <div>SAKLEK SMART PROPERTY DATA AUDIT | เวอร์ชัน V0.3.2 RC3 REV10 WEB</div>
+    <div id="printMeta" style="margin-top:4px;font-size:12px;"></div>
+    <div style="font-size:11px;color:#475569;margin-top:3px;">หมายเหตุ: รายงานสำหรับผู้บริหารแสดงเฉพาะสถิติรวม ไม่แสดงรายชื่อหรือเลขประจำตัวประชาชนรายบุคคล</div>
+  </div>
+
+  <!-- PANEL 1: IMPORT -->
+  <section id="panel-import" class="panel active">
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-left">1. นำเข้าไฟล์ข้อมูล LTAX ONLINE (XLS / XLSX / CSV)</div>
+        <span id="fileMetaBadge" style="font-size:12px;color:#0369A1;font-weight:600;">ยังไม่ได้เลือกไฟล์</span>
+      </div>
+      <div class="row">
+        <input type="file" id="fileInput" accept=".csv,.xls,.xlsx">
+        <label for="sheetSelect" style="font-size:12.5px;font-weight:600;display:none;" id="sheetLabel">เลือกแผ่นงาน:</label>
+        <select id="sheetSelect" style="display:none;"></select>
+        <label for="headerRowSelect" style="font-size:12.5px;font-weight:600;display:none;" id="headerRowLabel">แถวหัวตาราง:</label>
+        <select id="headerRowSelect" style="display:none;"></select>
+        <button class="btn btn-primary" id="btnProcess" onclick="runAudit()" disabled>ยืนยันการจับคู่และเริ่มตรวจสอบ</button>
+      </div>
+      <div style="font-size:11.5px;color:#64748B;margin-top:6px;">
+        รองรับ: <strong>.xls</strong> (Excel 97–2003 BIFF8 / XML / HTML-Table จาก LTAX ONLINE), <strong>.xlsx</strong> (OpenXML หลายแผ่นงาน), และ <strong>.csv</strong> (UTF-8 / BOM / TIS-620) • ตรวจหาแถวหัวตารางอัตโนมัติ (ข้ามแถวชื่อรายงานเช่น "ข้อมูลเจ้าของทรัพย์สิน" / "ข้อมูล ณ วันที่")
+      </div>
+      <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div id="importAlert" class="alert"></div>
+    </div>
+
+    <div class="card" id="mappingCard" style="display:none;">
+      <div class="card-title">
+        <div class="card-title-left">2. จับคู่คอลัมน์ข้อมูล (ตรวจสอบและยืนยันก่อนประมวลผล)</div>
+        <span style="font-size:12px;color:#64748B;">ระบบไม่เลือกคอลัมน์แรกอัตโนมัติ และป้องกันการจับคู่ฟิลด์สำคัญซ้ำ</span>
+      </div>
+      <div class="map-grid" id="mapGrid"></div>
+    </div>
+
+    <div class="card" id="previewCard" style="display:none;">
+      <div class="card-title">
+        <div class="card-title-left">3. ตัวอย่างข้อมูลต้นฉบับ (5 แถวแรกหลังหัวตาราง)</div>
+      </div>
+      <div class="table-wrap" style="max-height:220px;min-height:120px;">
+        <table id="previewTable"><thead></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 2: DASHBOARD -->
+  <section id="panel-dashboard" class="panel">
+    <div style="font-size:13.5px;font-weight:700;color:#082F49;margin-bottom:6px;">
+      ผลการตรวจสอบเลขประจำตัวประชาชน <span id="dashStatusText" style="font-weight:500;font-size:12px;color:#64748B;">(ยังไม่มีข้อมูล กรุณานำเข้าไฟล์เพื่อประมวลผล)</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-total" onclick="filterFromDash('ALL')">
+        <div class="label">จำนวนข้อมูลทั้งหมด</div>
+        <div class="val" id="kTotal">-</div>
+        <div class="pct" id="pTotal">รอการนำเข้า</div>
+      </div>
+      <div class="kpi-card kpi-missing" onclick="filterFromDash('MISSING')">
+        <div class="label">ไม่มีเลขประจำตัวประชาชน</div>
+        <div class="val" id="kMissing">-</div>
+        <div class="pct" id="pMissing">-</div>
+      </div>
+      <div class="kpi-card kpi-invalid" onclick="filterFromDash('INVALID')">
+        <div class="label">เลขประจำตัวไม่ผ่านเกณฑ์</div>
+        <div class="val" id="kInvalid">-</div>
+        <div class="pct" id="pInvalid">-</div>
+      </div>
+      <div class="kpi-card kpi-valid" onclick="filterFromDash('VALID')">
+        <div class="label">ผ่านเกณฑ์เบื้องต้น</div>
+        <div class="val" id="kValid">-</div>
+        <div class="pct" id="pValid">-</div>
+      </div>
+      <div class="kpi-card kpi-exempt" onclick="filterFromDash('EXEMPT')">
+        <div class="label">ข้อมูลยกเว้น</div>
+        <div class="val" id="kExempt">-</div>
+        <div class="pct" id="pExempt">-</div>
+      </div>
+      <div class="kpi-card kpi-exempt" onclick="filterFromDash('TYPE_REVIEW')"><div class="label">มีชื่อ ไม่มีนามสกุล</div><div class="val" id="kReview">-</div><div class="pct" id="pReview">-</div></div>
+      <div class="kpi-card kpi-fix" onclick="filterFromDash('TO_FIX')">
+        <div class="label">ต้องตรวจสอบแก้ไข</div>
+        <div class="val" id="kFix">-</div>
+        <div class="pct" id="pFix">รวมไม่มีเลข + ไม่ผ่าน</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title"><div class="card-title-left">สัดส่วนผลการตรวจสอบ</div></div>
+        <div class="chart-box">
+          <svg id="donutSvg" width="145" height="145" viewBox="0 0 145 145"></svg>
+          <div class="legend-list" id="donutLegend"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title"><div class="card-title-left">งานที่เจ้าหน้าที่ต้องดำเนินการ</div></div>
+        <div class="chart-box" style="flex-direction:column;align-items:stretch;gap:8px;" id="barBox"></div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title"><div class="card-title-left">ข้อสังเกตความผิดปกติของข้อมูล</div></div>
+        <div class="anomaly-grid">
+          <div class="anomaly-card" onclick="filterAnomaly('DUP_ID')">
+            <div class="a-label">เลขประจำตัวประชาชนซ้ำ</div>
+            <div class="a-val" id="aDupId">-</div>
+            <div class="a-unit">กลุ่มเลขซ้ำ</div>
+          </div>
+          <div class="anomaly-card" onclick="filterAnomaly('SAME_ID_DIFF_NAME')">
+            <div class="a-label">เลขเดียวกันแต่ชื่อต่างกัน</div>
+            <div class="a-val" id="aSameIdDiffName">-</div>
+            <div class="a-unit">กลุ่มที่พบ</div>
+          </div>
+          <div class="anomaly-card" onclick="filterAnomaly('SAME_NAME_DIFF_ID')">
+            <div class="a-label">ชื่อเดียวกันแต่เลขต่างกัน</div>
+            <div class="a-val" id="aSameNameDiffId">-</div>
+            <div class="a-unit">กลุ่มที่พบ</div>
+          </div>
+          <div class="anomaly-card" onclick="filterAnomaly('INCOMPLETE')">
+            <div class="a-label">ชื่อหรือข้อมูลสำคัญไม่สมบูรณ์</div>
+            <div class="a-val" id="aIncomplete">-</div>
+            <div class="a-unit">ระเบียน</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#64748B;margin-top:6px;">
+          * ข้อสังเกตไม่ใช่หลักฐานยืนยันตัวบุคคลและห้ามนำไปบวกรวมกับกลุ่มหลัก 5 กลุ่ม
+        </div>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:#475569;margin-top:8px;">
+      <strong>หลักเกณฑ์สำคัญ:</strong> การผ่านเกณฑ์เบื้องต้นตรวจสอบรูปแบบ 13 หลักและ Checksum เท่านั้น ไม่ใช่การยืนยันตัวบุคคลจากฐานทะเบียนราษฎร • ระบบไม่แก้ไขเลขประจำตัวหรือรวมระเบียนโดยอัตโนมัติ
+    </div>
+  </section>
+
+  <!-- PANEL 3: RESULTS -->
+  <section id="panel-results" class="panel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <div class="row">
+          <input type="text" id="searchInput" placeholder="ค้นหาชื่อ เลขบัตร ที่อยู่ หรือข้อมูลอื่น..." oninput="applyFilter()" style="min-width:250px;">
+          <select id="groupFilter" onchange="applyFilter()">
+            <option value="ALL">ทุกกลุ่มผลหลัก (5 กลุ่ม)</option>
+            <option value="TO_FIX">ต้องตรวจสอบแก้ไข (ไม่มีเลข + ไม่ผ่าน)</option>
+            <option value="MISSING">1. ไม่มีเลขประจำตัวประชาชน</option>
+            <option value="INVALID">2. เลขประจำตัวไม่ผ่านเกณฑ์</option>
+            <option value="VALID">3. ผ่านเกณฑ์เบื้องต้น</option>
+            <option value="EXEMPT">4. ข้อมูลยกเว้น</option><option value="TYPE_REVIEW">5. มีชื่อ ไม่มีนามสกุล</option>
+          </select>
+          <select id="anomalyFilter" onchange="applyFilter()">
+            <option value="NONE">ข้อสังเกตเพิ่มเติม: ทั้งหมด</option>
+            <option value="DUP_ID">เลขประจำตัวซ้ำ</option>
+            <option value="SAME_ID_DIFF_NAME">เลขเดียวกันแต่ชื่อต่างกัน</option>
+            <option value="SAME_NAME_DIFF_ID">ชื่อเดียวกันแต่เลขต่างกัน</option>
+            <option value="INCOMPLETE">ข้อมูลสำคัญไม่สมบูรณ์</option>
+          </select>
+        </div>
+        <div class="row">
+          <span id="resultCountLabel" style="font-size:12.5px;font-weight:700;color:#082F49;">0 ระเบียน</span>
+          <button class="btn btn-success btn-sm" onclick="exportExcel(true)" id="btnExportFiltered" disabled>ส่งออกเฉพาะกลุ่มที่กรอง</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ลำดับ</th>
+              <th>รหัสระเบียน</th>
+              <th>ชื่อ–นามสกุล</th>
+              <th>เลขประจำตัวประชาชน</th>
+              <th>ผลการตรวจสอบ</th>
+              <th>รายละเอียด</th>
+              <th>ข้อสังเกตเพิ่มเติม</th>
+            </tr>
+          </thead>
+          <tbody id="resultTbody">
+            <tr><td colspan="7" style="text-align:center;color:#64748B;padding:24px;">ยังไม่มีผลการตรวจสอบ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="pageInfo">หน้า 0 / 0</span>
+        <div class="row">
+          <button class="btn btn-outline btn-sm" onclick="changePage(-1)">ก่อนหน้า</button>
+          <button class="btn btn-outline btn-sm" onclick="changePage(1)">ถัดไป</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: EXPORT -->
+  <section id="panel-export" class="panel">
+    <div class="card">
+      <div class="card-title"><div class="card-title-left">ส่งออกรายงาน Excel (.xlsx) และเปรียบเทียบสรุปผล</div></div>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn btn-success" onclick="exportExcel(false)" id="btnExportAll">ส่งออก Excel ทั้งหมด (7 แผ่นงาน)</button>
+        <button class="btn btn-outline" onclick="exportExcel(true)" id="btnExportGroup">ส่งออกเฉพาะกลุ่มที่กรองในตาราง</button>
+        <button class="btn btn-outline" onclick="exportSummaryJson()">ดาวน์โหลดไฟล์สรุป (.json) สำหรับเปรียบเทียบครั้งหน้า</button>
+      </div>
+      <div style="font-size:12.5px;color:#334155;">
+        ไฟล์ Excel ที่ส่งออกเป็นรูปแบบ OpenXML (.xlsx) แท้ เก็บเลขประจำตัวและรหัสระเบียนเป็นชนิดข้อความ (Text) พร้อมป้องกัน Formula Injection
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-left">เปรียบเทียบผลสรุปกับครั้งก่อน (ไม่จัดเก็บข้อมูลถาวร)</div></div>
+      <div class="row">
+        <input id="auditScope" placeholder="รหัสหน่วยงาน/ขอบเขตข้อมูล" onchange="if(summaryStats) summaryStats.scope=this.value.trim()"> <input type="file" id="compareFileInput" accept=".json">
+        <button class="btn btn-primary btn-sm" onclick="compareSummary()">เปรียบเทียบกับผลปัจจุบัน</button>
+      </div>
+      <div id="compareResult" class="alert" style="margin-top:8px;"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="analytics-bar no-print">
+  <span>สถานะการจัดเก็บ: Stateless (ไม่บันทึกข้อมูลประชาชนลง LocalStorage / SessionStorage / IndexedDB)</span>
+  <label style="cursor:pointer;display:flex;align-items:center;gap:6px;">
+    <input type="checkbox" id="analyticsConsent" onchange="onConsentChange()">
+    ยินยอมส่งสถิติการใช้งานรวม (ไม่ระบุตัวบุคคล)
+  </label>
+</footer>
+
+<script>
+// ================= STATE (In-Memory Only, Stateless) =================
+const APP_VERSION = "V0.3.2 RC3 REV10 WEB";
+const ANALYTICS_ENDPOINT = "";
+
+let loadToken = 0;
+let currentSheetAllRows = [];
+let rawHeaders = [];
+let rawRows = [];
+let currentFileName = "";
+let currentWorkbookSheets = null;
+let auditedRows = [];
+let extraColumns = [];
+const resultHeaders = () => ["ลำดับ", "รหัสเจ้าของ (ถ้ามี)", "คำนำหน้า", "ชื่อ", "นามสกุล", "เลขประจำตัวประชาชน", ...extraColumns.map(c=>c.label), "ผลการตรวจสอบ", "รายละเอียด", "ข้อสังเกตเพิ่มเติม"];
+let filteredRows = [];
+let summaryStats = null;
+let currentPage = 1;
+const PAGE_SIZE = 100;
+
+const FIELDS = [
+  { key: "owner_id", label: "รหัสระเบียน/บุคคล", aliases: ["owner_id","own_id","รหัสบุคคล","รหัสเจ้าของ","รหัสระเบียน"], required: false },
+  { key: "person_type", label: "ประเภทบุคคล", aliases: ["person_type","type","ประเภท","ประเภทบุคคล"], required: false },
+  { key: "prefix", label: "คำนำหน้าชื่อ", aliases: ["prefix","title","คำนำหน้า","คำนำหน้าชื่อ"], required: false },
+  { key: "first_name", label: "ชื่อ *", aliases: ["first_name","fname","name","ชื่อ","ชื่อเจ้าของ","ชื่อ-นามสกุล","ชื่อ–นามสกุล"], required: true },
+  { key: "last_name", label: "นามสกุล", aliases: ["last_name","lname","surname","นามสกุล","สกุล"], required: false },
+  { key: "id_number", label: "เลขประจำตัวประชาชน *", aliases: ["id_number","own_pers_id","pers_id","citizen_id","cid","เลขประจำตัว","เลขบัตร","เลขบัตรประชาชน","เลขประจำตัวประชาชน"], required: true }
+];
+
+const HEADER_KEYWORDS = [
+  "เลขประจำตัวประชาชน","เลขประจำตัว","เลขบัตร","id_number","own_pers_id","citizen_id",
+  "คำนำหน้า","คำนำหน้าชื่อ","ชื่อ","นามสกุล","first_name","last_name",
+  "บ้านเลขที่","หมู่ที่","ตำบล","อำเภอ","จังหวัด","ที่ดิน","สิ่งปลูกสร้าง","ป้าย","สถานะภาษี"
+];
+
+// ================= UTILITIES (QC03 XSS & QC04 Formula Safe) =================
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function safeExcelText(s) {
+  let str = String(s ?? "");
+  if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
+  return str;
+}
+function normalizeName(s) {
+  return String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function showAlert(id, msg, type="info") {
+  const el = document.getElementById(id);
+  el.className = "alert show alert-" + type;
+  el.textContent = msg;
+}
+function toggleRefBar() { document.getElementById("refBar").classList.toggle("show"); }
+function switchTab(tab) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("panel-" + tab).classList.add("active");
+  document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add("active");
+}
+function onConsentChange() {
+  if (document.getElementById("analyticsConsent").checked && ANALYTICS_ENDPOINT) {
+    sendAnalyticsEvent("app_open", { version: APP_VERSION });
+  }
+}
+function sendAnalyticsEvent(eventName, payload) {
+  if (!ANALYTICS_ENDPOINT || !document.getElementById("analyticsConsent").checked) return;
+  try {
+    fetch(ANALYTICS_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: eventName, version: APP_VERSION, ts: Date.now(), ...payload })
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+// ================= CSV DECODER & PARSER (QC01 RFC 4180 + TIS-620/UTF-8) =================
+function decodeCsvBuffer(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+    return new TextDecoder("utf-8").decode(bytes.subarray(3));
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch (e) {
+    try {
+      return new TextDecoder("windows-874").decode(bytes);
+    } catch (e2) {
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+  }
+}
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = [];
+  let row = [], cell = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i+1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\r" && next === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+      else if (ch === "\n" || ch === "\r") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  if (inQuotes) throw new Error("โครงสร้าง CSV ผิดปกติ: พบเครื่องหมายคำพูดไม่ปิดครบคู่");
+  return rows.filter(r => r.some(c => String(c).trim() !== ""));
+}
+
+// ================= NATIVE XLSX READER (QC01 Central Directory + Data Descriptor Support) =================
+function findZipEOCD(bytes) {
+  const minOffset = Math.max(0, bytes.length - 65557);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  for (let i = bytes.length - 22; i >= minOffset; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) return i;
+  }
+  return -1;
+}
+async function decompressDeflateRaw(rawData) {
+  if (typeof DecompressionStream === "undefined") {
+    throw new Error("เบราว์เซอร์นี้ไม่รองรับ DecompressionStream สำหรับอ่านไฟล์ XLSX แบบ Offline");
+  }
+  const ds = new DecompressionStream("deflate-raw");
+  const writer = ds.writable.getWriter();
+  writer.write(rawData);
+  writer.close();
+  const resp = new Response(ds.readable);
+  return await resp.text();
+}
+function colLettersToIndex(ref) {
+  const m = String(ref || "").match(/^([A-Z]+)/i);
+  if (!m) return -1;
+  let idx = 0;
+  const s = m[1].toUpperCase();
+  for (let i = 0; i < s.length; i++) idx = idx * 26 + (s.charCodeAt(i) - 64);
+  return idx - 1;
+}
+async function parseXlsx(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+  const dec = new TextDecoder("utf-8");
+  const eocdPos = findZipEOCD(bytes);
+  if (eocdPos < 0) throw new Error("โครงสร้างไฟล์ XLSX ไม่ถูกต้อง (ไม่พบ End of Central Directory)");
+  const cdEntries = view.getUint16(eocdPos + 10, true);
+  const cdOffset = view.getUint32(eocdPos + 16, true);
+
+  const entries = {};
+  let pos = cdOffset;
+  for (let i = 0; i < cdEntries; i++) {
+    if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) break;
+    const method = view.getUint16(pos + 10, true);
+    const compSize = view.getUint32(pos + 20, true);
+    const nameLen = view.getUint16(pos + 28, true);
+    const extraLen = view.getUint16(pos + 30, true);
+    const commentLen = view.getUint16(pos + 32, true);
+    const localOffset = view.getUint32(pos + 42, true);
+    const name = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+    pos += 46 + nameLen + extraLen + commentLen;
+
+    if (!name.endsWith(".xml") && !name.endsWith(".rels")) continue;
+    if (localOffset + 30 > bytes.length) continue;
+    const lNameLen = view.getUint16(localOffset + 26, true);
+    const lExtraLen = view.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+    const rawData = bytes.subarray(dataStart, dataStart + compSize);
+    if (method === 0) entries[name] = dec.decode(rawData);
+    else if (method === 8) entries[name] = await decompressDeflateRaw(rawData);
+  }
+
+  const parser = new DOMParser();
+  const sharedStrings = [];
+  if (entries["xl/sharedStrings.xml"]) {
+    const ssDoc = parser.parseFromString(entries["xl/sharedStrings.xml"], "text/xml");
+    ssDoc.querySelectorAll("si").forEach(si => {
+      let t = "";
+      si.querySelectorAll("t").forEach(n => t += n.textContent);
+      sharedStrings.push(t);
+    });
+  }
+
+  const relsMap = {};
+  if (entries["xl/_rels/workbook.xml.rels"]) {
+    const rDoc = parser.parseFromString(entries["xl/_rels/workbook.xml.rels"], "text/xml");
+    rDoc.querySelectorAll("Relationship").forEach(rel => {
+      const id = rel.getAttribute("Id");
+      let target = (rel.getAttribute("Target") || "").replace(/^\//, "");
+      if (!target.startsWith("xl/")) target = "xl/" + target;
+      if (id) relsMap[id] = target;
+    });
+  }
+
+  const wbSheets = [];
+  if (entries["xl/workbook.xml"]) {
+    const wbDoc = parser.parseFromString(entries["xl/workbook.xml"], "text/xml");
+    const sheetNodes = Array.from(wbDoc.querySelectorAll("sheet"));
+    sheetNodes.forEach((sn, idx) => {
+      const sheetName = sn.getAttribute("name") || `Sheet${idx+1}`;
+      const rId = sn.getAttribute("r:id") || sn.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+      const targetPath = (rId && relsMap[rId]) ? relsMap[rId] : `xl/worksheets/sheet${idx+1}.xml`;
+      const xml = entries[targetPath];
+      if (!xml) return;
+      const sDoc = parser.parseFromString(xml, "text/xml");
+      const rows = [];
+      let maxCol = 0;
+      sDoc.querySelectorAll("row").forEach(r => {
+        const rowArr = [];
+        let fallbackCol = 0;
+        r.querySelectorAll("c").forEach(c => {
+          const ref = c.getAttribute("r") || "";
+          let colIdx = colLettersToIndex(ref);
+          if (colIdx < 0) colIdx = fallbackCol;
+          fallbackCol = colIdx + 1;
+          if (colIdx > maxCol) maxCol = colIdx;
+          const t = c.getAttribute("t");
+          let val = "";
+          if (t === "inlineStr") {
+            const tn = c.querySelector("is t");
+            val = tn ? tn.textContent : "";
+          } else {
+            const vNode = c.querySelector("v");
+            val = vNode ? vNode.textContent : "";
+            if (t === "s") val = sharedStrings[parseInt(val, 10)] ?? "";
+          }
+          rowArr[colIdx] = String(val);
+        });
+        rows.push(rowArr);
+      });
+      const normRows = rows.map(r => {
+        const out = [];
+        for (let c = 0; c <= maxCol; c++) out.push(String(r[c] ?? ""));
+        return out;
+      }).filter(r => r.some(v => v.trim() !== ""));
+      if (normRows.length > 0) wbSheets.push({ name: sheetName, rows: normRows });
+    });
+  }
+  if (wbSheets.length === 0) throw new Error("ไม่พบข้อมูลแผ่นงานในไฟล์ XLSX");
+  return wbSheets;
+}
+
+// ================= NATIVE .XLS READER (SpreadsheetML XML / HTML-Table / BIFF8 OLE2) =================
+function parseXmlSpreadsheetML(text) {
+  const doc = new DOMParser().parseFromString(text, "text/xml");
+  const sheets = [];
+  doc.querySelectorAll("Worksheet").forEach((ws, idx) => {
+    const name = ws.getAttribute("ss:Name") || ws.getAttribute("Name") || `Sheet${idx+1}`;
+    const rows = [];
+    ws.querySelectorAll("Row").forEach(r => {
+      const rowArr = [];
+      let colIdx = 0;
+      r.querySelectorAll("Cell").forEach(c => {
+        const idxAttr = c.getAttribute("ss:Index") || c.getAttribute("Index");
+        if (idxAttr) colIdx = parseInt(idxAttr, 10) - 1;
+        const d = c.querySelector("Data");
+        rowArr[colIdx] = d ? String(d.textContent ?? "") : "";
+        colIdx++;
+      });
+      if (rowArr.some(v => String(v ?? "").trim() !== "")) rows.push(rowArr.map(v => String(v ?? "")));
+    });
+    if (rows.length > 0) sheets.push({ name, rows });
+  });
+  return sheets;
+}
+function parseHtmlTableXls(text) {
+  const doc = new DOMParser().parseFromString(text, "text/html");
+  const tables = doc.querySelectorAll("table");
+  const sheets = [];
+  tables.forEach((tbl, idx) => {
+    const rows = [];
+    tbl.querySelectorAll("tr").forEach(tr => {
+      const rowArr = Array.from(tr.querySelectorAll("th,td")).map(td => String(td.textContent ?? "").trim());
+      if (rowArr.some(v => v !== "")) rows.push(rowArr);
+    });
+    if (rows.length > 0) sheets.push({ name: `Sheet${idx+1}`, rows });
+  });
+  return sheets;
+}
+function readCfbStream(bytes, streamNames) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const sectorSize = 1 << view.getUint16(30, true);
+  const fatSectors = view.getUint32(44, true);
+  const dirStart = view.getUint32(48, true);
+  const miniCutoff = view.getUint32(56, true);
+  const miniFatStart = view.getUint32(60, true);
+  const difatStart = view.getUint32(68, true);
+  const difatCount = view.getUint32(72, true);
+
+  const sectorOffset = s => 512 + s * sectorSize;
+  const difat = [];
+  for (let i = 0; i < 109 && difat.length < fatSectors; i++) {
+    const s = view.getUint32(76 + i * 4, true);
+    if (s < 0xFFFFFFFC) difat.push(s);
+  }
+  let ds = difatStart;
+  for (let i = 0; i < difatCount && ds < 0xFFFFFFFC; i++) {
+    const off = sectorOffset(ds);
+    for (let j = 0; j < sectorSize / 4 - 1 && difat.length < fatSectors; j++) {
+      const s = view.getUint32(off + j * 4, true);
+      if (s < 0xFFFFFFFC) difat.push(s);
+    }
+    ds = view.getUint32(off + sectorSize - 4, true);
+  }
+
+  const fat = [];
+  difat.forEach(fs => {
+    const off = sectorOffset(fs);
+    for (let i = 0; i < sectorSize / 4; i++) fat.push(view.getUint32(off + i * 4, true));
+  });
+
+  const readChain = (startSector, maxLen) => {
+    const chunks = [];
+    let s = startSector, total = 0;
+    const seen = new Set();
+    while (s < 0xFFFFFFFC && !seen.has(s) && (maxLen === undefined || total < maxLen)) {
+      seen.add(s);
+      const off = sectorOffset(s);
+      const end = Math.min(bytes.length, off + sectorSize);
+      chunks.push(bytes.subarray(off, end));
+      total += (end - off);
+      s = fat[s] ?? 0xFFFFFFFE;
+    }
+    const out = new Uint8Array(maxLen !== undefined ? Math.min(total, maxLen) : total);
+    let p = 0;
+    for (const c of chunks) {
+      const n = Math.min(c.length, out.length - p);
+      if (n <= 0) break;
+      out.set(c.subarray(0, n), p);
+      p += n;
+    }
+    return out;
+  };
+
+  const dirBytes = readChain(dirStart);
+  const dv = new DataView(dirBytes.buffer, dirBytes.byteOffset, dirBytes.byteLength);
+  for (let off = 0; off + 128 <= dirBytes.length; off += 128) {
+    const nameLen = dv.getUint16(off + 64, true);
+    if (nameLen < 2) continue;
+    let name = "";
+    for (let i = 0; i < nameLen - 2; i += 2) name += String.fromCharCode(dv.getUint16(off + i, true));
+    if (streamNames.includes(name)) {
+      const startSec = dv.getUint32(off + 116, true);
+      const size = dv.getUint32(off + 120, true);
+      if (size >= miniCutoff) return readChain(startSec, size);
+      // Fallback: still attempt normal chain
+      return readChain(startSec, size);
+    }
+  }
+  return null;
+}
+function decodeRk(rk) {
+  let num;
+  if (rk & 0x02) {
+    num = rk >> 2;
+  } else {
+    const buf = new ArrayBuffer(8);
+    const dv = new DataView(buf);
+    dv.setUint32(0, 0, true);
+    dv.setUint32(4, rk & 0xFFFFFFFC, true);
+    num = dv.getFloat64(0, true);
+  }
+  return (rk & 0x01) ? num / 100 : num;
+}
+function parseBiff8Workbook(stream) {
+  const view = new DataView(stream.buffer, stream.byteOffset, stream.byteLength);
+  const dec8 = new TextDecoder("windows-874");
+  const dec16 = new TextDecoder("utf-16le");
+  const sst = [];
+  const sheetMeta = [];
+  const sheetRows = {};
+  let currentSheetPos = -1;
+  let sstChunks = null;
+
+  let pos = 0;
+  while (pos + 4 <= stream.length) {
+    const recId = view.getUint16(pos, true);
+    const recLen = view.getUint16(pos + 2, true);
+    const dataStart = pos + 4;
+    if (dataStart + recLen > stream.length) break;
+    const data = stream.subarray(dataStart, dataStart + recLen);
+
+    if (recId === 0x0085 && recLen >= 8) { // BOUNDSHEET
+      const bofOff = view.getUint32(dataStart, true);
+      const len = data[6];
+      const flag = data[7];
+      const is16 = (flag & 0x01) !== 0;
+      const nameBytes = data.subarray(8, 8 + len * (is16 ? 2 : 1));
+      const name = is16 ? dec16.decode(nameBytes) : dec8.decode(nameBytes);
+      sheetMeta.push({ name, bofOff });
+      sheetRows[bofOff] = [];
+    } else if (recId === 0x00FC) { // SST
+      sstChunks = [data];
+    } else if (recId === 0x003C && sstChunks) { // CONTINUE
+      sstChunks.push(data);
+    } else if (recId === 0x0809) { // BOF
+      currentSheetPos = pos;
+      sstChunks = null;
+    } else if (recId === 0x00FD && recLen >= 10 && sheetRows[currentSheetPos]) { // LABELSST
+      const r = view.getUint16(dataStart, true);
+      const c = view.getUint16(dataStart + 2, true);
+      const idx = view.getUint32(dataStart + 6, true);
+      if (!sheetRows[currentSheetPos][r]) sheetRows[currentSheetPos][r] = [];
+      sheetRows[currentSheetPos][r][c] = { sstIdx: idx };
+    } else if (recId === 0x0203 && recLen >= 14 && sheetRows[currentSheetPos]) { // NUMBER
+      const r = view.getUint16(dataStart, true);
+      const c = view.getUint16(dataStart + 2, true);
+      const val = view.getFloat64(dataStart + 6, true);
+      if (!sheetRows[currentSheetPos][r]) sheetRows[currentSheetPos][r] = [];
+      sheetRows[currentSheetPos][r][c] = Number.isInteger(val) ? String(val) : String(val);
+    } else if (recId === 0x027E && recLen >= 10 && sheetRows[currentSheetPos]) { // RK
+      const r = view.getUint16(dataStart, true);
+      const c = view.getUint16(dataStart + 2, true);
+      const rk = view.getUint32(dataStart + 6, true);
+      const val = decodeRk(rk);
+      if (!sheetRows[currentSheetPos][r]) sheetRows[currentSheetPos][r] = [];
+      sheetRows[currentSheetPos][r][c] = String(val);
+    } else if (recId === 0x00BD && recLen >= 6 && sheetRows[currentSheetPos]) { // MULRK
+      const r = view.getUint16(dataStart, true);
+      const firstC = view.getUint16(dataStart + 2, true);
+      const lastC = view.getUint16(dataStart + recLen - 2, true);
+      if (!sheetRows[currentSheetPos][r]) sheetRows[currentSheetPos][r] = [];
+      for (let c = firstC; c <= lastC; c++) {
+        const rkOff = dataStart + 4 + (c - firstC) * 6 + 2;
+        if (rkOff + 4 <= dataStart + recLen) {
+          sheetRows[currentSheetPos][r][c] = String(decodeRk(view.getUint32(rkOff, true)));
+        }
+      }
+    } else if (recId === 0x0204 && recLen >= 8 && sheetRows[currentSheetPos]) { // LABEL
+      const r = view.getUint16(dataStart, true);
+      const c = view.getUint16(dataStart + 2, true);
+      const len = view.getUint16(dataStart + 6, true);
+      const flag = data[8];
+      const is16 = (flag & 0x01) !== 0;
+      const nb = data.subarray(9, 9 + len * (is16 ? 2 : 1));
+      if (!sheetRows[currentSheetPos][r]) sheetRows[currentSheetPos][r] = [];
+      sheetRows[currentSheetPos][r][c] = is16 ? dec16.decode(nb) : dec8.decode(nb);
+    } else if (recId !== 0x00FC && recId !== 0x003C && sstChunks) {
+      // Parse accumulated SST once non-CONTINUE record arrives
+      let totalLen = sstChunks.reduce((a, b) => a + b.length, 0);
+      let cIdx = 0, o = 8;
+      const dv0 = new DataView(sstChunks[0].buffer, sstChunks[0].byteOffset, sstChunks[0].byteLength);
+      const uniqueStrs = dv0.getUint32(4, true);
+      const readByte = () => {
+        while (cIdx < sstChunks.length && o >= sstChunks[cIdx].length) { cIdx++; o = 0; }
+        return cIdx < sstChunks.length ? sstChunks[cIdx][o++] : 0;
+      };
+      const readU16 = () => readByte() | (readByte() << 8);
+      const readU32 = () => (readByte() | (readByte() << 8) | (readByte() << 16) | (readByte() << 24)) >>> 0;
+      for (let i = 0; i < uniqueStrs && cIdx < sstChunks.length; i++) {
+        const charCount = readU16();
+        const flags = readByte();
+        let is16 = (flags & 0x01) !== 0;
+        const hasExt = (flags & 0x04) !== 0;
+        const hasRich = (flags & 0x08) !== 0;
+        const richRuns = hasRich ? readU16() : 0;
+        const extLen = hasExt ? readU32() : 0;
+        let str = "";
+        let rem = charCount;
+        while (rem > 0 && cIdx < sstChunks.length) {
+          if (o >= sstChunks[cIdx].length) {
+            cIdx++; o = 0;
+            if (cIdx < sstChunks.length) {
+              const contFlag = readByte();
+              is16 = (contFlag & 0x01) !== 0;
+            }
+            continue;
+          }
+          const availBytes = sstChunks[cIdx].length - o;
+          const step = is16 ? 2 : 1;
+          const takeChars = Math.min(rem, Math.floor(availBytes / step));
+          if (takeChars <= 0) { cIdx++; o = 0; continue; }
+          const slice = sstChunks[cIdx].subarray(o, o + takeChars * step);
+          str += is16 ? dec16.decode(slice) : dec8.decode(slice);
+          o += takeChars * step;
+          rem -= takeChars;
+        }
+        for (let k = 0; k < richRuns * 4 + extLen; k++) readByte();
+        sst.push(str);
+      }
+      sstChunks = null;
+    }
+    pos += 4 + recLen;
+  }
+
+  const out = [];
+  sheetMeta.forEach(sm => {
+    const rawR = sheetRows[sm.bofOff] || [];
+    let maxCol = 0;
+    rawR.forEach(r => { if (r && r.length > maxCol) maxCol = r.length; });
+    const rows = rawR.filter(Boolean).map(r => {
+      const line = [];
+      for (let c = 0; c < maxCol; c++) {
+        const cell = r[c];
+        if (cell && typeof cell === "object" && cell.sstIdx !== undefined) line.push(String(sst[cell.sstIdx] ?? ""));
+        else line.push(String(cell ?? ""));
+      }
+      return line;
+    }).filter(r => r.some(v => v.trim() !== ""));
+    if (rows.length > 0) out.push({ name: sm.name, rows });
+  });
+  return out;
+}
+async function parseXls(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  // Check OLE2 magic: D0 CF 11 E0 A1 B1 1A E1
+  if (bytes.length >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) {
+    const stream = readCfbStream(bytes, ["Workbook", "Book"]);
+    if (!stream) throw new Error("ไม่พบสตรีม Workbook ในไฟล์ .xls");
+    const sheets = parseBiff8Workbook(stream);
+    if (sheets.length > 0) return sheets;
+    throw new Error("ไม่สามารถอ่านตารางจากไฟล์ .xls ไบนารีนี้ได้ กรุณาบันทึกเป็น .xlsx หรือ .csv แล้วนำเข้าอีกครั้ง");
+  }
+  const text = decodeCsvBuffer(arrayBuffer);
+  if (text.includes("<Workbook") || text.includes("<Worksheet")) {
+    const s = parseXmlSpreadsheetML(text);
+    if (s.length > 0) return s;
+  }
+  if (text.toLowerCase().includes("<table")) {
+    const s = parseHtmlTableXls(text);
+    if (s.length > 0) return s;
+  }
+  // Fallback: CSV/TSV saved with .xls extension
+  const csvRows = parseCSV(text);
+  if (csvRows.length >= 2) return [{ name: "Sheet1", rows: csvRows }];
+  throw new Error("รูปแบบไฟล์ .xls ไม่รองรับ กรุณาเปิดใน Excel แล้วบันทึกเป็น .xlsx หรือ .csv");
+}
+
+// ================= SMART HEADER ROW DETECTION =================
+function detectHeaderRowIndex(allRows) {
+  const limit = Math.min(15, allRows.length);
+  let bestIdx = 0, bestScore = -1;
+  for (let i = 0; i < limit; i++) {
+    const row = allRows[i];
+    const nonEmpty = row.filter(c => String(c ?? "").trim() !== "");
+    if (nonEmpty.length < 2) continue;
+    let score = nonEmpty.length * 0.5;
+    row.forEach(c => {
+      const low = String(c ?? "").trim().toLowerCase();
+      if (!low) return;
+      if (HEADER_KEYWORDS.some(k => low === k.toLowerCase() || low.includes(k.toLowerCase()))) score += 5;
+    });
+    if (score > bestScore) { bestScore = score; bestIdx = i; }
+  }
+  return bestIdx;
+}
+
+// ================= FILE INPUT =================
+document.getElementById("fileInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const myToken = ++loadToken;
+  resetAuditState(true);
+  showAlert("importAlert", "กำลังอ่านไฟล์...", "info");
+  currentFileName = file.name;
+  document.getElementById("fileMetaBadge").textContent = `${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+  const ext = file.name.split(".").pop().toLowerCase();
+  try {
+    let sheets = [];
+    if (ext === "csv") {
+      const buf = await file.arrayBuffer();
+      if (myToken !== loadToken) return;
+      const text = decodeCsvBuffer(buf);
+      const parsed = parseCSV(text);
+      if (parsed.length < 2) throw new Error("ไฟล์ CSV ไม่มีข้อมูลเพียงพอ");
+      sheets = [{ name: "CSV", rows: parsed }];
+    } else if (ext === "xlsx") {
+      const buf = await file.arrayBuffer();
+      if (myToken !== loadToken) return;
+      sheets = await parseXlsx(buf);
+    } else if (ext === "xls") {
+      const buf = await file.arrayBuffer();
+      if (myToken !== loadToken) return;
+      sheets = await parseXls(buf);
+    } else {
+      throw new Error("รองรับเฉพาะไฟล์ .xls, .xlsx และ .csv เท่านั้น");
+    }
+    if (myToken !== loadToken) return;
+
+    currentWorkbookSheets = sheets;
+    const sel = document.getElementById("sheetSelect");
+    const lbl = document.getElementById("sheetLabel");
+    sel.innerHTML = "";
+    sheets.forEach((s, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx; opt.textContent = s.name;
+      sel.appendChild(opt);
+    });
+    sel.style.display = sheets.length > 1 ? "inline-block" : "none";
+    lbl.style.display = sheets.length > 1 ? "inline-block" : "none";
+    sel.onchange = () => {
+      resetAuditState(false);
+      loadSheetWithHeaderDetection(sheets[sel.value].rows);
+    };
+    loadSheetWithHeaderDetection(sheets[0].rows);
+    const candidates = sheets[0].rows.slice(0,15).filter(row => FIELDS.filter(f=>f.required).every(f=>row.filter(h=>f.aliases.some(a=>a.toLowerCase()===String(h??"").trim().toLowerCase())).length===1));
+    const unique = new Set(rawHeaders.filter(Boolean).map(h=>h.toLowerCase())).size === rawHeaders.filter(Boolean).length;
+    const mapped = FIELDS.map(f=>document.getElementById("map_"+f.key).value).filter(v=>v!=="");
+    if(sheets.length===1 && candidates.length===1 && candidates[0]===sheets[0].rows[Number(document.getElementById("headerRowSelect").value)] && unique && new Set(mapped).size===mapped.length && FIELDS.filter(f=>f.required).every(f=>document.getElementById("map_"+f.key).value!=="")) runAudit();
+    else showAlert("importAlert", "กรุณาตรวจสอบแถวหัวตารางและการจับคู่คอลัมน์", "warn");
+  } catch (err) {
+    if (myToken !== loadToken) return;
+    showAlert("importAlert", "ข้อผิดพลาดในการอ่านไฟล์: " + err.message, "err");
+  }
+});
+
+function loadSheetWithHeaderDetection(allRows) {
+  currentSheetAllRows = allRows;
+  const hIdx = detectHeaderRowIndex(allRows);
+  const hSel = document.getElementById("headerRowSelect");
+  const hLbl = document.getElementById("headerRowLabel");
+  hSel.innerHTML = "";
+  const maxOpt = Math.min(15, Math.max(1, allRows.length));
+  for (let i = 0; i < maxOpt; i++) {
+    const opt = document.createElement("option");
+    opt.value = i;
+    const preview = String(allRows[i].filter(Boolean)[0] || "").slice(0, 26);
+    opt.textContent = `แถวที่ ${i + 1}${preview ? " (" + preview + "...)" : ""}`;
+    hSel.appendChild(opt);
+  }
+  hSel.value = String(hIdx);
+  hSel.style.display = "inline-block";
+  hLbl.style.display = "inline-block";
+  hSel.onchange = () => {
+    resetAuditState(false);
+    applyHeaderRow(parseInt(hSel.value, 10));
+  };
+  applyHeaderRow(hIdx);
+}
+
+function applyHeaderRow(hIdx) {
+  if (!currentSheetAllRows.length) return;
+  rawHeaders = (currentSheetAllRows[hIdx] || []).map(h => String(h ?? "").trim());
+  const dupSet = new Set();
+  const seen = new Set();
+  rawHeaders.forEach(h => { if (h && seen.has(h)) dupSet.add(h); seen.add(h); });
+  rawRows = currentSheetAllRows.slice(hIdx + 1);
+  if (dupSet.size > 0) {
+    showAlert("importAlert", "คำเตือน: พบหัวคอลัมน์ซ้ำกัน ได้แก่ " + Array.from(dupSet).join(", "), "warn");
+  }
+  renderMappingUI();
+  renderPreviewUI();
+  document.getElementById("mappingCard").style.display = "block";
+  document.getElementById("previewCard").style.display = "block";
+  document.getElementById("btnProcess").disabled = false;
+}
+
+function renderMappingUI() {
+  const grid = document.getElementById("mapGrid");
+  grid.innerHTML = "";
+  FIELDS.forEach(f => {
+    const div = document.createElement("div");
+    div.className = "map-item";
+    const lbl = document.createElement("label");
+    lbl.textContent = f.label;
+    const sel = document.createElement("select");
+    sel.id = "map_" + f.key;
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = ""; emptyOpt.textContent = "-- ไม่ระบุ / เลือกคอลัมน์ --";
+    sel.appendChild(emptyOpt);
+    let matchedIdx = "";
+    rawHeaders.forEach((h, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = h || `(คอลัมน์ที่ ${idx+1})`;
+      const low = h.toLowerCase();
+      if (matchedIdx === "" && f.aliases.some(a => low === a.toLowerCase())) {
+        matchedIdx = String(idx);
+      }
+      sel.appendChild(opt);
+    });
+    /* exact matching only */ if (false) {
+      rawHeaders.forEach((h, idx) => {
+        const low = h.toLowerCase();
+        if (matchedIdx === "" && f.aliases.some(a => low.includes(a.toLowerCase()))) {
+          matchedIdx = String(idx);
+        }
+      });
+    }
+    sel.value = matchedIdx;
+    div.appendChild(lbl);
+    div.appendChild(sel);
+    grid.appendChild(div);
+  });
+}
+
+function renderPreviewUI() {
+  const thead = document.querySelector("#previewTable thead");
+  const tbody = document.querySelector("#previewTable tbody");
+  thead.innerHTML = "<tr>" + rawHeaders.map(h => `<th>${escapeHtml(h || "-")}</th>`).join("") + "</tr>";
+  const top5 = rawRows.slice(0, 5);
+  tbody.innerHTML = top5.map(r => "<tr>" + rawHeaders.map((_, i) => `<td>${escapeHtml(r[i] ?? "")}</td>`).join("") + "</tr>").join("");
+}
+
+// ================= DATA AUDIT ENGINE (QC02 / QC06) =================
+function isValidThaiIdChecksum(id13) {
+  if (!/^\d{13}$/.test(id13)) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += parseInt(id13[i], 10) * (13 - i);
+  const check = (11 - (sum % 11)) % 10;
+  return check === parseInt(id13[12], 10);
+}
+function isExemptType(personType, fullName) {
+  const pt = String(personType || "").toLowerCase();
+  const fn = String(fullName || "").toLowerCase();
+  const keywords = ["นิติบุคคล","บริษัท","ห้างหุ้นส่วน","มูลนิธิ","สมาคม","วัด","โรงเรียน","หน่วยงานราชการ","ต่างด้าว","องค์กร","เทศบาล","อบต","กรม","บจก","บมจ","หจก"];
+  return keywords.some(k => pt === k);
+}
+
+function runAudit() {
+  const mapIdx = {};
+  const usedCols = new Map();
+  for (const f of FIELDS) {
+    const v = document.getElementById("map_" + f.key).value;
+    const idx = v === "" ? -1 : parseInt(v, 10);
+    if (f.key === "owner_id" && idx >= 0 && !f.aliases.some(a => a.toLowerCase() === rawHeaders[idx].toLowerCase())) {
+      showAlert("importAlert", "คอลัมน์รหัสเจ้าของไม่ตรงกับหัวที่อนุญาต กรุณาเลือกไม่ระบุ", "err"); return;
+    }
+    if (idx >= 0 && usedCols.has(idx)) {
+      showAlert("importAlert", `พบการจับคู่คอลัมน์ซ้ำกันระหว่าง "${usedCols.get(idx)}" และ "${f.label}" กรุณาแก้ไขก่อนประมวลผล`, "err");
+      return;
+    }
+    if (idx >= 0) usedCols.set(idx, f.label);
+    mapIdx[f.key] = idx;
+  }
+  if (mapIdx.id_number === -1 || mapIdx.first_name === -1) {
+    showAlert("importAlert", "กรุณาเลือกคอลัมน์เลขประจำตัวประชาชนก่อนประมวลผล", "err");
+    return;
+  }
+
+  extraColumns = rawHeaders.map((h,i)=>({idx:i,label:h || `คอลัมน์ ${i+1}`})).filter(c=>![mapIdx.owner_id,mapIdx.prefix,mapIdx.first_name,mapIdx.last_name,mapIdx.id_number].includes(c.idx));
+  const prog = document.getElementById("progressWrap");
+  const bar = document.getElementById("progressBar");
+  prog.classList.add("show");
+  bar.style.width = "30%";
+
+  const t0 = performance.now();
+  const results = [];
+  const counts = { MISSING: 0, INVALID: 0, VALID: 0, EXEMPT: 0, TYPE_REVIEW: 0 };
+  const idMap = new Map();
+  const nameMap = new Map();
+  let incompleteCount = 0;
+
+  for (let i = 0; i < rawRows.length; i++) {
+    const r = rawRows[i];
+    const ownerId = mapIdx.owner_id >= 0 ? String(r[mapIdx.owner_id] ?? "").trim() : "";
+    const pType = mapIdx.person_type >= 0 ? String(r[mapIdx.person_type] ?? "").trim() : "";
+    const prefix = mapIdx.prefix >= 0 ? String(r[mapIdx.prefix] ?? "").trim() : "";
+    const fName = mapIdx.first_name >= 0 ? String(r[mapIdx.first_name] ?? "").trim() : "";
+    const lName = mapIdx.last_name >= 0 ? String(r[mapIdx.last_name] ?? "").trim() : "";
+    const rawId = String(r[mapIdx.id_number] ?? "").trim();
+    const fullName = [prefix, fName, lName].filter(Boolean).join(" ").trim();
+    const normName = normalizeName([fName, lName].filter(Boolean).join(" "));
+    const cleanId = rawId.replace(/[\s-]/g, "");
+
+    let group = "", detail = "";
+    const notes = [];
+    const anomalies = new Set();
+
+    if (!fName || (!lName && mapIdx.last_name >= 0 && !isExemptType(pType, fullName))) { incompleteCount++; notes.push("ข้อมูลชื่อไม่สมบูรณ์"); anomalies.add("INCOMPLETE"); }
+    if (!pType && /^(นิติบุคคล|บริษัท|ห้างหุ้นส่วน|มูลนิธิ|สมาคม|วัด|โรงเรียน|หน่วยงานราชการ|ต่างด้าว|องค์กร|เทศบาล|อบต|กรม|บจก|บมจ|หจก)/i.test(fullName)) { notes.push("ควรยืนยันประเภทบุคคลก่อนจัดเป็นข้อมูลยกเว้น"); anomalies.add("TYPE_REVIEW"); }
+    if (/e\+/i.test(rawId)) notes.push("พบรูปแบบ Scientific Notation");
+
+    if (isExemptType(pType, fullName)) {
+      group = "EXEMPT";
+      detail = pType ? `ประเภท: ${pType}` : "ข้อมูลยกเว้นตามประเภทบุคคล/คำนำหน้า";
+    } else if (fName && !lName && mapIdx.last_name >= 0) {
+      group = "TYPE_REVIEW";
+      detail = "มีชื่อ ไม่มีนามสกุล — ตรวจประเภทบุคคลและค้นทะเบียนที่เกี่ยวข้อง";
+      anomalies.add("TYPE_REVIEW");
+    } else if (!cleanId) {
+      group = "MISSING";
+      detail = "ไม่พบเลขประจำตัวประชาชน";
+    } else if (!/^\d+$/.test(cleanId)) {
+      group = "INVALID";
+      detail = "มีตัวอักษรหรือสัญลักษณ์ที่ไม่ใช่ตัวเลข";
+    } else if (cleanId.length !== 13) {
+      group = "INVALID";
+      detail = `จำนวนหลักไม่ครบ (${cleanId.length} หลัก)`;
+    } else if (!isValidThaiIdChecksum(cleanId)) {
+      group = "INVALID";
+      detail = "เลขตรวจสอบ (Checksum) ไม่ถูกต้อง";
+    } else {
+      group = "VALID";
+      detail = "ผ่านรูปแบบ 13 หลักและ Checksum เบื้องต้น";
+    }
+    counts[group]++;
+
+    if (cleanId) {
+      if (!idMap.has(cleanId)) idMap.set(cleanId, []);
+      idMap.get(cleanId).push({ idx: i, normName });
+    }
+    if (normName) {
+      if (!nameMap.has(normName)) nameMap.set(normName, new Set());
+      if (cleanId) nameMap.get(normName).add(cleanId);
+    }
+
+    results.push({
+      seq: i + 1, ownerId, prefix, fName, lName, extra: extraColumns.map(c=>String(r[c.idx] ?? "")), fullName: fullName || "-", idNumber: rawId || "",
+      cleanId, normName, group, detail, notes, anomalies
+    });
+  }
+
+  let dupIdGroups = 0, sameIdDiffNameGroups = 0, sameNameDiffIdGroups = 0;
+  idMap.forEach((arr) => {
+    if (arr.length > 1) {
+      dupIdGroups++;
+      const nameSet = new Set(arr.map(x => x.normName).filter(Boolean));
+      const diffName = nameSet.size > 1;
+      if (diffName) sameIdDiffNameGroups++;
+      arr.forEach(item => {
+        const rec = results[item.idx];
+        rec.notes.push("เลขประจำตัวซ้ำ");
+        rec.anomalies.add("DUP_ID");
+        if (diffName) { rec.notes.push("เลขเดียวกันแต่ชื่อต่างกัน"); rec.anomalies.add("SAME_ID_DIFF_NAME"); }
+      });
+    }
+  });
+  nameMap.forEach((idSet, nName) => {
+    if (idSet.size > 1) {
+      sameNameDiffIdGroups++;
+      for (let i = 0; i < results.length; i++) {
+        if (results[i].normName === nName) {
+          results[i].notes.push("ชื่อเดียวกันแต่เลขต่างกัน");
+          results[i].anomalies.add("SAME_NAME_DIFF_ID");
+        }
+      }
+    }
+  });
+
+  const elapsedMs = (performance.now() - t0).toFixed(1);
+  auditedRows = results;
+  summaryStats = {
+    fileName: currentFileName,
+    auditVersion: APP_VERSION,
+    scope: document.getElementById("auditScope").value.trim(),
+    checkedAt: new Date().toLocaleString("th-TH"),
+    total: results.length,
+    ...counts,
+    toFix: counts.MISSING + counts.INVALID,
+    dupIdGroups, sameIdDiffNameGroups, sameNameDiffIdGroups, incompleteCount, elapsedMs
+  };
+
+  bar.style.width = "100%";
+  setTimeout(() => prog.classList.remove("show"), 350);
+
+  document.getElementById("tabExportBtn").disabled = false;
+  document.getElementById("btnPrint").disabled = false;
+  document.getElementById("btnExportFiltered").disabled = false;
+
+  renderDashboard();
+  applyFilter();
+  switchTab("dashboard");
+  showAlert("importAlert", `ประมวลผลเสร็จสิ้น ${results.length.toLocaleString()} ระเบียน ใน ${elapsedMs} มิลลิวินาที`, "ok");
+  sendAnalyticsEvent("audit_complete", { records: results.length });
+}
+
+function fmtPct(n, total) { return !total ? "0.00%" : ((n / total) * 100).toFixed(2) + "%"; }
+
+function renderDashboard() {
+  if (!summaryStats) return;
+  const s = summaryStats;
+  document.getElementById("dashStatusText").textContent = `(ไฟล์: ${s.fileName} | เวลาวิเคราะห์: ${s.elapsedMs} ms)`;
+  document.getElementById("kTotal").textContent = s.total.toLocaleString();
+  document.getElementById("pTotal").textContent = "100.00%";
+  document.getElementById("kMissing").textContent = s.MISSING.toLocaleString();
+  document.getElementById("pMissing").textContent = fmtPct(s.MISSING, s.total);
+  document.getElementById("kInvalid").textContent = s.INVALID.toLocaleString();
+  document.getElementById("pInvalid").textContent = fmtPct(s.INVALID, s.total);
+  document.getElementById("kValid").textContent = s.VALID.toLocaleString();
+  document.getElementById("pValid").textContent = fmtPct(s.VALID, s.total);
+  document.getElementById("kExempt").textContent = s.EXEMPT.toLocaleString();
+  document.getElementById("pExempt").textContent = fmtPct(s.EXEMPT, s.total);
+  document.getElementById("kReview").textContent = s.TYPE_REVIEW.toLocaleString();
+  document.getElementById("pReview").textContent = fmtPct(s.TYPE_REVIEW, s.total);
+  document.getElementById("kFix").textContent = s.toFix.toLocaleString();
+  document.getElementById("pFix").textContent = fmtPct(s.toFix, s.total) + " (ไม่มีเลข + ไม่ผ่าน)";
+
+  document.getElementById("aDupId").textContent = s.dupIdGroups.toLocaleString();
+  document.getElementById("aSameIdDiffName").textContent = s.sameIdDiffNameGroups.toLocaleString();
+  document.getElementById("aSameNameDiffId").textContent = s.sameNameDiffIdGroups.toLocaleString();
+  document.getElementById("aIncomplete").textContent = s.incompleteCount.toLocaleString();
+
+  document.getElementById("printMeta").textContent =
+    `วันที่ตรวจสอบ: ${s.checkedAt} | ไฟล์ต้นทาง: ${s.fileName} | รวมทั้งหมด: ${s.total.toLocaleString()} ระเบียน`;
+
+  const items = [
+    { key: "MISSING", label: "ไม่มีเลขประจำตัว", val: s.MISSING, color: "#EA580C" },
+    { key: "INVALID", label: "ไม่ผ่านเกณฑ์", val: s.INVALID, color: "#DC2626" },
+    { key: "VALID", label: "ผ่านเกณฑ์เบื้องต้น", val: s.VALID, color: "#16A34A" },
+    { key: "EXEMPT", label: "ข้อมูลยกเว้น", val: s.EXEMPT, color: "#64748B" },
+    { key: "TYPE_REVIEW", label: "มีชื่อ ไม่มีนามสกุล", val: s.TYPE_REVIEW, color: "#7C3AED" }
+  ];
+  const r = 52, cx = 72.5, cy = 72.5, circ = 2 * Math.PI * r;
+  let offset = 0;
+  let svgHtml = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E0F2FE" stroke-width="20"/>`;
+  items.forEach(it => {
+    const frac = s.total ? it.val / s.total : 0;
+    const len = frac * circ;
+    if (len > 0) {
+      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="20" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" onclick="filterFromDash('${it.key}')"/>`;
+    }
+    offset += len;
+  });
+  svgHtml += `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="18" font-weight="800" fill="#082F49">${s.total.toLocaleString()}</text>`;
+  svgHtml += `<text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10.5" fill="#64748B">ระเบียน</text>`;
+  document.getElementById("donutSvg").innerHTML = svgHtml;
+  document.getElementById("donutLegend").innerHTML = items.map(it =>
+    `<div class="legend-item" onclick="filterFromDash('${it.key}')"><span class="legend-dot" style="background:${it.color}"></span><span>${it.label}: <strong>${it.val.toLocaleString()}</strong> (${fmtPct(it.val, s.total)})</span></div>`
+  ).join("");
+
+  const maxVal = Math.max(s.MISSING, s.INVALID, s.toFix, 1);
+  const bars = [
+    { key: "MISSING", label: "ตามเก็บเลขที่ขาด (ไม่มีเลข)", val: s.MISSING, color: "#EA580C" },
+    { key: "INVALID", label: "ตรวจสอบเลขไม่ผ่านเกณฑ์", val: s.INVALID, color: "#DC2626" },
+    { key: "TO_FIX", label: "รวมงานตรวจเลขบัตร", val: s.toFix, color: "#0284C7" }
+  ];
+  document.getElementById("barBox").innerHTML = bars.map(b => `
+    <div style="cursor:pointer" onclick="filterFromDash('${b.key}')">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;">
+        <span>${b.label}</span><strong>${b.val.toLocaleString()}</strong>
+      </div>
+      <div style="height:14px;background:#E0F2FE;border-radius:999px;overflow:hidden;">
+        <div style="height:100%;width:${(b.val/maxVal)*100}%;background:${b.color};border-radius:999px;"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function filterFromDash(groupKey) {
+  if (!summaryStats) return;
+  document.getElementById("groupFilter").value = groupKey;
+  document.getElementById("anomalyFilter").value = "NONE";
+  applyFilter();
+  switchTab("results");
+}
+function filterAnomaly(aKey) {
+  if (!summaryStats) return;
+  document.getElementById("groupFilter").value = "ALL";
+  document.getElementById("anomalyFilter").value = aKey;
+  applyFilter();
+  switchTab("results");
+}
+function applyFilter() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const g = document.getElementById("groupFilter").value;
+  const a = document.getElementById("anomalyFilter").value;
+  filteredRows = auditedRows.filter(r => {
+    if (g === "TO_FIX" && r.group !== "MISSING" && r.group !== "INVALID") return false;
+    else if (g !== "ALL" && g !== "TO_FIX" && r.group !== g) return false;
+    if (a !== "NONE" && !r.anomalies.has(a)) return false;
+    if (q) {
+      const hay = `${r.seq} ${r.ownerId} ${r.fullName} ${r.idNumber} ${r.detail} ${r.extra.join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  currentPage = 1;
+  renderTable();
+}
+function groupBadge(g) {
+  if (g === "MISSING") return `<span class="badge b-missing">ไม่มีเลขประจำตัว</span>`;
+  if (g === "INVALID") return `<span class="badge b-invalid">ไม่ผ่านเกณฑ์</span>`;
+  if (g === "VALID") return `<span class="badge b-valid">ผ่านเกณฑ์เบื้องต้น</span>`;
+  if (g === "TYPE_REVIEW") return `<span class="badge b-exempt">รอตรวจประเภทบุคคล</span>`;
+  return `<span class="badge b-exempt">ข้อมูลยกเว้น</span>`;
+}
+function renderTable() {
+  const tbody = document.getElementById("resultTbody");
+  tbody.closest("table").tHead.rows[0].innerHTML = resultHeaders().map(h=>`<th>${escapeHtml(h)}</th>`).join("");
+  document.getElementById("resultCountLabel").textContent = `${filteredRows.length.toLocaleString()} ระเบียน`;
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  document.getElementById("pageInfo").textContent = `หน้า ${filteredRows.length ? currentPage : 0} / ${filteredRows.length ? totalPages : 0}`;
+  if (filteredRows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${resultHeaders().length}" style="text-align:center;color:#64748B;padding:24px;">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>`;
+    return;
+  }
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const slice = filteredRows.slice(start, start + PAGE_SIZE);
+  tbody.innerHTML = slice.map(r => `
+    <tr>
+      <td>${r.seq}</td>
+      <td class="mono">${escapeHtml(r.ownerId)}</td>
+      <td>${escapeHtml(r.prefix)}</td>
+      <td>${escapeHtml(r.fName)}</td>
+      <td>${escapeHtml(r.lName)}</td>
+      <td class="mono">${escapeHtml(r.idNumber || "-")}</td>
+      ${r.extra.map(v=>`<td>${escapeHtml(v)}</td>`).join("")}
+      <td>${groupBadge(r.group)}</td>
+      <td>${escapeHtml(r.detail)}</td>
+      <td>${escapeHtml(r.notes.join(", ") || "-")}</td>
+    </tr>
+  `).join("");
+}
+function changePage(delta) {
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  currentPage = Math.min(totalPages, Math.max(1, currentPage + delta));
+  renderTable();
+}
+
+// ================= NATIVE OPENXML .XLSX EXPORTER =================
+function indexToColLetters(idx) {
+  let s = "", n = idx + 1;
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+function xmlEsc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function buildSheetXml(rows) {
+  let out = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>`;
+  for (let i = 0; i < rows.length; i++) {
+    out += `<row r="${i+1}">`;
+    for (let j = 0; j < rows[i].length; j++) {
+      const col = indexToColLetters(j);
+      const val = safeExcelText(rows[i][j]);
+      out += `<c r="${col}${i+1}" t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
+    }
+    out += `</row>`;
+  }
+  out += `</sheetData></worksheet>`;
+  return out;
+}
+const crcTable = new Uint32Array(256);
+for (let i = 0; i < 256; i++) {
+  let c = i;
+  for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+  crcTable[i] = c >>> 0;
+}
+function crc32(bytes) {
+  let c = -1;
+  for (let i = 0; i < bytes.length; i++) c = (c >>> 8) ^ crcTable[(c ^ bytes[i]) & 0xFF];
+  return (c ^ -1) >>> 0;
+}
+function createZipStore(files) {
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  files.forEach(f => {
+    const nameBytes = enc.encode(f.name);
+    const dataBytes = enc.encode(f.content);
+    const crc = crc32(dataBytes);
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, dataBytes.length, true);
+    lv.setUint32(22, dataBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+    parts.push(lh, dataBytes);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, dataBytes.length, true);
+    cv.setUint32(24, dataBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    central.push(ch);
+    offset += lh.length + dataBytes.length;
+  });
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, eocd], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function rowsToSheet(list) {
+  const header = resultHeaders();
+  const mapG = { MISSING:"ไม่มีเลขประจำตัวประชาชน", INVALID:"ไม่ผ่านเกณฑ์", VALID:"ผ่านเกณฑ์เบื้องต้น", EXEMPT:"ข้อมูลยกเว้น", TYPE_REVIEW:"มีชื่อ ไม่มีนามสกุล" };
+  return [header, ...list.map(r => [r.seq, r.ownerId, r.prefix, r.fName, r.lName, r.idNumber, ...r.extra, mapG[r.group], r.detail, r.notes.join(", ")])];
+}
+function exportExcel(onlyFiltered) {
+  if (!summaryStats) return;
+  const s = summaryStats;
+  const summarySheet = [
+    ["รายการ", "จำนวน", "หน่วยนับ"],
+    ["จำนวนข้อมูลทั้งหมด", s.total, "ระเบียน"],
+    ["1. ไม่มีเลขประจำตัวประชาชน", s.MISSING, "ระเบียน"],
+    ["2. เลขประจำตัวไม่ผ่านเกณฑ์", s.INVALID, "ระเบียน"],
+    ["3. ผ่านเกณฑ์เบื้องต้น", s.VALID, "ระเบียน"],
+    ["4. ข้อมูลยกเว้น", s.EXEMPT, "ระเบียน"],
+    ["5. มีชื่อ ไม่มีนามสกุล", s.TYPE_REVIEW, "ระเบียน"],
+    ["งานตรวจเลขบัตร (รวมข้อ 1+2)", s.toFix, "ระเบียน"],
+    ["ข้อสังเกต: เลขประจำตัวซ้ำ", s.dupIdGroups, "กลุ่ม"],
+    ["ข้อสังเกต: เลขเดียวกันชื่อต่างกัน", s.sameIdDiffNameGroups, "กลุ่ม"],
+    ["ข้อสังเกต: ชื่อเดียวกันเลขต่างกัน", s.sameNameDiffIdGroups, "กลุ่ม"],
+    ["ข้อสังเกต: ข้อมูลชื่อไม่สมบูรณ์", s.incompleteCount, "ระเบียน"]
+  ];
+  const sheets = onlyFiltered
+    ? [{ name: "สรุปผล", rows: summarySheet }, { name: "กลุ่มที่เลือก", rows: rowsToSheet(filteredRows) }]
+    : [
+        { name: "สรุปผล", rows: summarySheet },
+        { name: "ไม่มีเลขประจำตัว", rows: rowsToSheet(auditedRows.filter(r => r.group === "MISSING")) },
+        { name: "ไม่ผ่านเกณฑ์", rows: rowsToSheet(auditedRows.filter(r => r.group === "INVALID")) },
+        { name: "ผ่านเกณฑ์เบื้องต้น", rows: rowsToSheet(auditedRows.filter(r => r.group === "VALID")) },
+        { name: "ข้อมูลยกเว้น", rows: rowsToSheet(auditedRows.filter(r => r.group === "EXEMPT")) },
+        { name: "มีชื่อ ไม่มีนามสกุล", rows: rowsToSheet(auditedRows.filter(r => r.group === "TYPE_REVIEW")) },
+        { name: "ข้อสังเกตเพิ่มเติม", rows: rowsToSheet(auditedRows.filter(r => r.anomalies.size > 0)) }
+      ];
+  const files = [
+    { name: "[Content_Types].xml", content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
+    { name: "_rels/.rels", content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((sh,i)=>`<sheet name="${xmlEsc(sh.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}</Relationships>` }
+  ];
+  sheets.forEach((sh, i) => files.push({ name: `xl/worksheets/sheet${i+1}.xml`, content: buildSheetXml(sh.rows) }));
+  const blob = createZipStore(files);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `SAKLEK_AUDIT_REV10_${onlyFiltered ? "FILTERED" : "ALL"}.xlsx`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  sendAnalyticsEvent("export_excel", { filtered: !!onlyFiltered });
+}
+function exportSummaryJson() {
+  if (!summaryStats) return;
+  const blob = new Blob([JSON.stringify(summaryStats, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `SAKLEK_SUMMARY_REV10.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function compareSummary() {
+  const f = document.getElementById("compareFileInput").files[0];
+  if (!f || !summaryStats) { showAlert("compareResult", "กรุณาประมวลผลข้อมูลปัจจุบันและเลือกไฟล์สรุปครั้งก่อน", "warn"); return; }
+  try {
+    const prev = JSON.parse(await f.text());
+    if (!summaryStats.scope || prev.scope !== summaryStats.scope || prev.auditVersion !== APP_VERSION || !Number.isSafeInteger(prev.toFix) || !Number.isSafeInteger(prev.total) || prev.toFix<0 || prev.toFix>prev.total) throw new Error("ต้องระบุขอบเขตเดียวกัน รุ่นเกณฑ์เดียวกัน และยอดสรุปถูกต้อง");
+    const categories = ["MISSING", "INVALID", "VALID", "EXEMPT", "TYPE_REVIEW"];
+    if (!categories.every(k => Number.isSafeInteger(prev[k]) && prev[k] >= 0) || categories.reduce((n,k)=>n+prev[k],0) !== prev.total || prev.MISSING + prev.INVALID !== prev.toFix) throw new Error("ยอดจำแนกไม่สัมพันธ์กับยอดรวม");
+    const dFix = summaryStats.toFix - prev.toFix;
+    showAlert("compareResult", `เปรียบเทียบแล้ว: ยอดต้องแก้ไขเปลี่ยนแปลง ${dFix > 0 ? "+" : ""}${dFix} ระเบียน (จากเดิม ${prev.toFix ?? 0} เป็น ${summaryStats.toFix})`, "info");
+  } catch (e) {
+    showAlert("compareResult", "ไฟล์สรุปไม่ถูกต้อง: " + e.message, "err");
+  }
+}
+
+// ================= RESET / CLEAR (QC05) =================
+function resetAuditState(resetFile = true) {
+  extraColumns = [];
+  auditedRows = [];
+  filteredRows = [];
+  summaryStats = null;
+  document.getElementById("tabExportBtn").disabled = true;
+  document.getElementById("btnPrint").disabled = true;
+  document.getElementById("btnExportFiltered").disabled = true;
+  ["kTotal","kMissing","kInvalid","kValid","kExempt","kReview","kFix","aDupId","aSameIdDiffName","aSameNameDiffId","aIncomplete"].forEach(id => {
+    document.getElementById(id).textContent = "-";
+  });
+  ["pTotal","pMissing","pInvalid","pValid","pExempt","pReview"].forEach(id => {
+    document.getElementById(id).textContent = "-";
+  });
+  document.getElementById("pFix").textContent = "รวมไม่มีเลข + ไม่ผ่าน";
+  document.getElementById("donutSvg").innerHTML = "";
+  document.getElementById("donutLegend").innerHTML = "";
+  document.getElementById("barBox").innerHTML = "";
+  document.getElementById("resultTbody").innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748B;padding:24px;">ยังไม่มีผลการตรวจสอบ</td></tr>`;
+  document.getElementById("resultCountLabel").textContent = "0 ระเบียน";
+  document.getElementById("pageInfo").textContent = "หน้า 0 / 0";
+  if (resetFile) {
+    currentSheetAllRows = []; rawHeaders = []; rawRows = []; currentFileName = ""; currentWorkbookSheets = null;
+    document.getElementById("fileInput").value = "";
+    document.getElementById("fileMetaBadge").textContent = "ยังไม่ได้เลือกไฟล์";
+    document.getElementById("sheetSelect").style.display = "none";
+    document.getElementById("sheetLabel").style.display = "none";
+    document.getElementById("headerRowSelect").style.display = "none";
+    document.getElementById("headerRowLabel").style.display = "none";
+    document.getElementById("mappingCard").style.display = "none";
+    document.getElementById("previewCard").style.display = "none";
+    document.getElementById("btnProcess").disabled = true;
+  }
+}
+function clearAllData() {
+  ++loadToken;
+  resetAuditState(true);
+  switchTab("import");
+  showAlert("importAlert", "ล้างข้อมูลและสถานะในหน่วยความจำทั้งหมดแล้ว", "info");
+}
+</script>
+</body>
+</html>
